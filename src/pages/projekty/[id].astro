@@ -32,7 +32,7 @@ const { data } = projekt.entry;
 <article class="bg-white min-h-screen pt-8 md:pt-32 pb-28 md:pb-24">
       <!-- Hlavička projektu -->
   <header class="max-w-7xl mx-auto px-6 mb-12 md:mb-24">
-      <div class="flex flex-col md:flex-row md:items-end justify-between gap-8 md:gap-12">
+      <div>
         <div class="max-w-4xl w-full">
           <a
             href="/projekty"
@@ -48,50 +48,13 @@ const { data } = projekt.entry;
           </h1>
         </div>
 
-        <!-- Meta údaje -->
-        <div
-          class="grid grid-cols-2 gap-y-6 gap-x-4 min-[450px]:flex min-[450px]:gap-12 border-l border-black/10 pl-6 md:pl-12 py-2"
-        >
-          <div>
-            <span class="label-tech text-black/40 block mb-2 text-[10px]"
-              >Lokalita</span
-            >
-            <span
-              class="text-[11px] font-black uppercase italic tracking-wider block"
-            >
-              {data.location || "SR"}
-            </span>
-          </div>
-
-          <div>
-            <span class="label-tech text-black/40 block mb-2 text-[10px]"
-              >Rok</span
-            >
-            <span
-              class="text-[11px] font-black italic text-[#0000FF] tracking-wider block"
-            >
-              {data.year || "2026"}
-            </span>
-          </div>
-
-          <div class="col-span-2 min-[450px]:col-auto">
-            <span class="label-tech text-black/40 block mb-2 text-[10px]"
-              >BÄM!</span
-            >
-            <span
-              class="text-[11px] font-black italic uppercase text-[#0000FF] tracking-wider block"
-            >
-              {data.type || "Architektúra"}
-            </span>
-          </div>
-        </div>
       </div>
     </header>
 
     <!-- Hlavný Cover obrázok -->
     {
       projekt.coverImg && (
-        <div class="max-w-7xl mx-auto px-6 mb-16 md:mb-20">
+        <div class="max-w-7xl mx-auto px-6 mb-10 md:mb-12">
           <div class="w-full overflow-hidden bg-gray-100 border border-black/5">
             <Image
               src={projekt.coverImg}
@@ -103,6 +66,44 @@ const { data } = projekt.entry;
         </div>
       )
     }
+
+    <!-- Informácie o projekte pod titulným obrázkom -->
+    <div class="max-w-7xl mx-auto px-6 mb-16 md:mb-20">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-12 border-y border-black/10 py-6 md:py-8">
+          <div class="text-left md:justify-self-start">
+            <span class="label-tech text-black/40 block mb-2 text-[10px]"
+              >Lokalita</span
+            >
+            <span
+              class="text-[11px] font-black uppercase italic tracking-wider block"
+            >
+              {data.location || "SR"}
+            </span>
+          </div>
+
+          <div class="text-left md:justify-self-center">
+            <span class="label-tech text-black/40 block mb-2 text-[10px]"
+              >Rok</span
+            >
+            <span
+              class="text-[11px] font-black italic text-[#0000FF] tracking-wider block"
+            >
+              {data.year || "2026"}
+            </span>
+          </div>
+
+          <div class="text-left md:text-right md:justify-self-end">
+            <span class="label-tech text-black/40 block mb-2 text-[10px]"
+              >Fáza projektu</span
+            >
+            <span
+              class="text-[11px] font-black italic uppercase text-[#0000FF] tracking-wider block"
+            >
+              {data.type || "Architektúra"}
+            </span>
+          </div>
+      </div>
+    </div>
 
     <!-- Sekcia pre opis a koncept -->
     <div class="max-w-7xl mx-auto px-6 mb-24">
@@ -179,7 +180,7 @@ const { data } = projekt.entry;
         class="group flex flex-col items-center text-center no-underline text-black"
       >
         <span
-          class="text-4xl md:text-7xl font-black italic uppercase tracking-tighter leading-none group-hover:text-[#0000FF] transition-all"
+          class="text-3xl md:text-5xl font-black italic uppercase tracking-tighter leading-none group-hover:text-[#0000FF] transition-all"
         >
           Späť na projekty
           <span

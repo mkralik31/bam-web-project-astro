@@ -4,12 +4,18 @@ import Logo from "./Logo.astro";
 import type { ProjectWithImages } from "../lib/utils";
 
 interface Props {
-  project?: ProjectWithImages;
+  projects?: ProjectWithImages[];
   showScroll?: boolean;
   showLogo?: boolean;
 }
 
-const { project, showScroll = true, showLogo = true } = Astro.props;
+const { projects = [], showScroll = true, showLogo = true } = Astro.props;
+const slides = projects.flatMap((project) =>
+  project.coverImg ? [{
+    image: project.coverImg,
+    title: project.entry.data.title,
+  }] : [],
+);
 ---
 
 <section
@@ -17,20 +23,21 @@ const { project, showScroll = true, showLogo = true } = Astro.props;
 >
   {/* Pozadie s obrázkom */}
   <div class="absolute inset-0 opacity-40">
-    {
-      project && project.heroImg && (
-        <a href={`/projekty/${project.cleanId}/`} class="block w-full h-full">
+    {slides.map((slide, index) => (
+      <div
+        class="hero-slide block w-full h-full absolute inset-0"
+        data-hero-slide
+      >
           <Image
-            src={project.heroImg}
-            alt={project.entry.data.title}
+            src={slide.image}
+            alt={slide.title}
             format="webp"
-            loading="eager" 
-            fetchpriority="high"
+            loading={index === 0 ? "eager" : "lazy"}
+            fetchpriority={index === 0 ? "high" : "auto"}
             class="w-full h-full object-cover grayscale"
           />
-        </a>
-      )
-    }
+      </div>
+    ))}
   </div>
 
   {/* Stredový obsah - custom slot alebo defaultné Logo */}
@@ -53,3 +60,33 @@ const { project, showScroll = true, showLogo = true } = Astro.props;
     </div>
   )}
 </section>
+
+<script is:inline>
+  function initHeroRotation() {
+    const slides = Array.from(document.querySelectorAll("[data-hero-slide]"));
+    if (slides.length === 0) return;
+
+    const activeIndex = Math.floor(Math.random() * slides.length);
+    slides.forEach((slide, index) => {
+      slide.classList.toggle("is-active", index === activeIndex);
+    });
+  }
+
+  // Inline skript sa vykoná ešte počas parsovania stránky, preto sa
+  // serverovo predvolená prvá snímka nikdy nezobrazí pred náhodným výberom.
+  initHeroRotation();
+  document.addEventListener("astro:page-load", initHeroRotation);
+</script>
+
+<style>
+  .hero-slide {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1000ms ease-in-out;
+  }
+
+  .hero-slide.is-active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+</style>

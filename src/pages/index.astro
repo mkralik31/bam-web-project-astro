@@ -10,12 +10,14 @@ const featuredProjects = sortedProjects
   .filter((item) => item.entry.data.featured !== false)
   .slice(0, 6);
 
-const hero = sortedProjects.find((item) => item.entry.data.isHero) || sortedProjects[0];
+const heroProjects = sortedProjects.filter(
+  (item) => item.coverImg && item.entry.data.isHero === true,
+);
 ---
 
 <BaseLayout title="Domov"
 description="Architektonický ateliér v Bratislave. Kompletné návrhy architektúry, interiérov, rekonštrukcie bytov a rodinných domov.">
-  <Hero project={hero}/>
+  <Hero projects={heroProjects} />
 
   <div class="relative z-30 bg-white">
     <div class="border-t border-black px-8 py-6 bg-white">
