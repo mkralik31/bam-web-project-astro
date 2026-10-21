@@ -7,50 +7,77 @@ interface Props {
 }
 
 const { projects } = Astro.props;
+const images = projects.flatMap((project) => {
+  const sources = [project.coverImg, project.heroImg, ...project.galleryImgs]
+    .filter((image): image is ImageMetadata => image !== null);
+  return [...new Map(sources.map((image) => [image.src, image])).values()]
+    .map((image) => ({ image, title: project.entry.data.title }));
+});
+
+// Prejdeme celý zásobník pred opakovaním fotiek.
+const shuffledImages = [...images];
+for (let i = shuffledImages.length - 1; i > 0; i--) {
+  const j = Math.floor(Math.random() * (i + 1));
+  [shuffledImages[i], shuffledImages[j]] = [shuffledImages[j], shuffledImages[i]];
+}
+const tiles = Array.from({ length: images.length ? 16 : 0 }, (_, index) =>
+  shuffledImages[index % shuffledImages.length],
+);
 ---
 
-<div class="max-w-7xl mx-auto px-6 sm:px-12 lg:px-16 w-full grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
-  {
-    projects.map((project) => {
-      const { entry, coverImg, cleanId } = project;
-      const { title, year, location, status } = entry.data;
-
-      const metaText = [status || "realizácia", year, location]
-        .filter(Boolean)
-        .join(", ");
-
-      return (
-        <article class="project-card group min-w-0">
-            <a
-              href={`/projekty/${cleanId}/`}
-              class="block w-full aspect-[4/3] overflow-hidden relative bg-gray-100 no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0000FF]"
-            >
-              {coverImg ? (
-                <Image
-                  src={coverImg}
-                  alt={title}
-                  format="webp"
-                  class="w-full h-full object-cover grayscale-0 md:grayscale md:contrast-125 md:group-hover:grayscale-0 md:group-hover:contrast-100 transform-gpu transition-all duration-700 ease-out md:group-hover:scale-110"
-                />
-              ) : (
-                <div class="w-full h-full flex items-center justify-center text-gray-400 text-xs font-mono">
-                  BEZ OBRÁZKU
-                </div>
-              )}
-              <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent pointer-events-none" />
-              <div class="absolute inset-x-0 bottom-0 p-6 lg:p-8 text-[#0000FF]">
-                <h3 class="text-3xl lg:text-5xl font-black italic uppercase tracking-tight leading-tight break-words">
-                  {title}
-                </h3>
-                {metaText && (
-                  <p class="mt-2 text-sm lg:text-base text-white/85 italic font-light">
-                    {metaText}
-                  </p>
-                )}
-              </div>
-            </a>
-        </article>
-      );
-    })
-  }
+<div data-project-mosaic class="mx-auto px-3 sm:px-6 lg:px-8 w-full grid grid-cols-2 sm:grid-cols-4 gap-2 md:gap-3">
+  {tiles.map((tile) => (
+    <article class="project-card mosaic-tile min-w-0 aspect-square overflow-hidden relative bg-gray-100">
+        <a
+          href="/projekty"
+          aria-label={`Pozrieť projekty – ${tile.title}`}
+          class="block w-full h-full focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[#0000FF]"
+        >
+          <Image
+            src={tile.image}
+            alt={tile.title}
+            format="webp"
+            widths={[160, 320, 480]}
+            sizes="(min-width: 640px) 25vw, 50vw"
+            loading="lazy"
+            class="mosaic-image w-full h-full object-cover grayscale md:contrast-125"
+          />
+          <span class="absolute bottom-2 left-2 md:bottom-3 md:left-3 text-[12px] font-black uppercase tracking-wider text-[#0000FF] pointer-events-none">
+            {tile.title.replace(/^BYT\s+/i, "")}
+          </span>
+        </a>
+    </article>
+  ))}
 </div>
+
+<script is:inline>
+  // Premiešanie pri každom načítaní funguje aj na staticky publikovanom webe.
+  (() => {
+    const mosaic = document.currentScript.previousElementSibling;
+    const tiles = Array.from(mosaic.children);
+    for (let i = tiles.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [tiles[i], tiles[j]] = [tiles[j], tiles[i]];
+    }
+    mosaic.append(...tiles);
+  })();
+</script>
+
+<style>
+  .mosaic-image {
+    transition: transform 700ms ease-out, filter 700ms ease-out;
+  }
+
+  .mosaic-tile:hover .mosaic-image,
+  .mosaic-tile:focus-within .mosaic-image,
+  .mosaic-tile.is-visible .mosaic-image {
+    transform: scale(1.1);
+    filter: grayscale(0) contrast(1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mosaic-image {
+      transition: none;
+    }
+  }
+</style>
