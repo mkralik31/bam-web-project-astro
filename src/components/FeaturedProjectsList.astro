@@ -8,10 +8,11 @@ interface Props {
 
 const { projects } = Astro.props;
 const images = projects.flatMap((project) => {
+  const title = project.cleanId === "04_refresher" ? "OFFICE R" : project.entry.data.title;
   const sources = [project.coverImg, project.heroImg, ...project.galleryImgs]
     .filter((image): image is ImageMetadata => image !== null);
   return [...new Map(sources.map((image) => [image.src, image])).values()]
-    .map((image) => ({ image, title: project.entry.data.title }));
+    .map((image) => ({ image, title }));
 });
 
 // Prejdeme celý zásobník pred opakovaním fotiek.
@@ -43,7 +44,7 @@ const tiles = Array.from({ length: images.length ? 16 : 0 }, (_, index) =>
             class="mosaic-image w-full h-full object-cover grayscale md:contrast-125"
           />
           <span class="absolute bottom-2 left-2 md:bottom-3 md:left-3 text-[12px] font-black uppercase tracking-wider text-[#0000FF] pointer-events-none">
-            {tile.title.replace(/^BYT\s+/i, "")}
+            {tile.title}
           </span>
         </a>
     </article>
