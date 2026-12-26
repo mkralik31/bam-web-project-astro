@@ -2,6 +2,11 @@
   RewriteEngine On
   RewriteBase /
 
+# Use the canonical host and keep the original path and query string.
+RewriteCond %{HTTP_HOST} ^www\.atelierbam\.sk$ [NC]
+RewriteCond %{THE_REQUEST} "^[^\ ]+\ (/[^?\ ]*)"
+RewriteRule ^ https://atelierbam.sk%1 [R=301,L,NE]
+
 # Prehravanie OAuth callbacku a podciest Keystaticu na hlavny index.html dashboardu
 
 RewriteCond %{REQUEST_FILENAME} !-f
